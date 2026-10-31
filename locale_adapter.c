@@ -2352,7 +2352,7 @@ static const RinLocaleTimeNames rin_locale_time_c = {
     {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"},
     {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
     {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
-    {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%Y", "%H:%M:%S", "%I:%M:%S %p"
+    {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%y", "%H:%M:%S", "%I:%M:%S %p"
 };
 
 static const RinLocaleTimeNames rin_locale_time_ja = {
@@ -2361,6 +2361,14 @@ static const RinLocaleTimeNames rin_locale_time_ja = {
     {"1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"},
     {"1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"},
     {"午前", "午後"}, "%Y年%m月%d日 %H時%M分%S秒", "%Y年%m月%d日", "%H時%M分%S秒", "%p%I時%M分%S秒"
+};
+
+static const RinLocaleTimeNames rin_locale_time_en = {
+    {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"},
+    {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"},
+    {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
+    {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
+    {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%Y", "%H:%M:%S", "%I:%M:%S %p"
 };
 
 static const RinLocaleTimeNames rin_locale_time_de = {
@@ -2418,6 +2426,7 @@ static const RinLocaleTimeNames* rin_locale_time_names_l(locale_t locobj) {
     if (!name || !rin_unicode_find_locale_selection(name, &selected,
                                                     &ignored_digits))
         return NULL;
+    if (kind == 2u || kind == 3u) return &rin_locale_time_en;
     if (kind == 4u || kind == 5u) return &rin_locale_time_ja;
     if (kind == 6u || kind == 7u) return &rin_locale_time_de;
     if (kind == 8u || kind == 9u) return &rin_locale_time_fr;
@@ -2427,6 +2436,8 @@ static const RinLocaleTimeNames* rin_locale_time_names_l(locale_t locobj) {
     if (kind == 16u || kind == 17u) return &rin_locale_time_es;
     if (kind == 18u || kind == 19u) return &rin_locale_time_pt;
     if (kind >= 20u) {
+        if (rin_unicode_ascii_ieq(selected->language, "en"))
+            return &rin_locale_time_en;
         if (rin_unicode_ascii_ieq(selected->language, "ja"))
             return &rin_locale_time_ja;
         if (rin_unicode_ascii_ieq(selected->language, "de"))
