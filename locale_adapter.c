@@ -2562,6 +2562,129 @@ const char* rin_locale_l_message(locale_t locobj, int item) {
     }
 }
 
+typedef struct RinLocaleErrnoMessage {
+    int errnum;
+    const char* text;
+} RinLocaleErrnoMessage;
+
+static const RinLocaleErrnoMessage rin_locale_errno_messages_ja[] = {
+    {0, "成功"},
+    {1, "操作は許可されていません"},
+    {2, "そのようなファイルやディレクトリはありません"},
+    {3, "そのようなプロセスはありません"},
+    {4, "システムコールが中断されました"},
+    {5, "入出力エラー"},
+    {6, "そのようなデバイスまたはアドレスはありません"},
+    {7, "引数リストが長すぎます"},
+    {8, "実行形式エラー"},
+    {9, "ファイル記述子が不正です"},
+    {10, "子プロセスがありません"},
+    {11, "リソースを一時的に利用できません"},
+    {12, "メモリが不足しています"},
+    {13, "アクセスが拒否されました"},
+    {14, "アドレスが不正です"},
+    {15, "ブロックデバイスが必要です"},
+    {16, "デバイスまたはリソースが使用中です"},
+    {17, "ファイルが存在します"},
+    {18, "デバイス間リンクです"},
+    {19, "そのようなデバイスはありません"},
+    {20, "ディレクトリではありません"},
+    {21, "ディレクトリです"},
+    {22, "引数が不正です"},
+    {23, "ファイルテーブルがあふれました"},
+    {24, "開いているファイルが多すぎます"},
+    {25, "デバイスに不適切なioctlです"},
+    {26, "実行中のテキストファイルです"},
+    {27, "ファイルが大きすぎます"},
+    {28, "デバイスに空き領域がありません"},
+    {29, "不正なシークです"},
+    {30, "読み取り専用ファイルシステムです"},
+    {31, "リンクが多すぎます"},
+    {32, "パイプが切断されました"},
+    {33, "数学関数の引数が定義域外です"},
+    {34, "数値結果が範囲外です"},
+    {35, "リソースデッドロックが発生します"},
+    {36, "ファイル名が長すぎます"},
+    {37, "ロックを利用できません"},
+    {38, "機能が実装されていません"},
+    {39, "ディレクトリが空ではありません"},
+    {40, "シンボリックリンクの階層が深すぎます"},
+    {125, "操作はキャンセルされました"},
+    {126, "必要なキーを利用できません"},
+    {127, "キーの有効期限が切れています"},
+    {128, "キーは失効しています"},
+    {129, "サービスによりキーが拒否されました"},
+    {130, "所有者プロセスが終了しました"},
+    {131, "状態を復旧できません"},
+    {200, "ソケットではありません"},
+    {201, "宛先アドレスが必要です"},
+    {202, "メッセージが長すぎます"},
+    {203, "ソケットのプロトコル種別が不正です"},
+    {204, "プロトコルを利用できません"},
+    {205, "プロトコルはサポートされていません"},
+    {206, "ソケット種別はサポートされていません"},
+    {207, "操作はサポートされていません"},
+    {208, "プロトコルファミリーはサポートされていません"},
+    {209, "アドレスファミリーはプロトコルでサポートされていません"},
+    {210, "アドレスはすでに使用中です"},
+    {211, "要求されたアドレスを割り当てられません"},
+    {212, "ネットワークが停止しています"},
+    {213, "ネットワークに到達できません"},
+    {214, "リセットによりネットワーク接続が切断されました"},
+    {215, "ソフトウェアが接続を中断しました"},
+    {216, "接続先により接続がリセットされました"},
+    {217, "バッファ領域が不足しています"},
+    {218, "通信端点はすでに接続されています"},
+    {219, "通信端点は接続されていません"},
+    {220, "通信端点のshutdown後は送信できません"},
+    {221, "参照数が多すぎます"},
+    {222, "接続がタイムアウトしました"},
+    {223, "接続が拒否されました"},
+    {224, "ホストが停止しています"},
+    {225, "ホストへの経路がありません"},
+    {226, "操作はすでに進行中です"},
+    {227, "操作を開始しました"},
+};
+
+static const char* rin_locale_error_language(locale_t locobj) {
+    const RinLocaleObjectView* view;
+    RinUnicodeLocale const* selected;
+    RinUnicodeDigitSet ignored_digits;
+    const char* name;
+    if (locobj == LC_GLOBAL_LOCALE) {
+        name = rin_unicode_locale_name(LC_MESSAGES);
+    } else {
+        if (!locobj) return NULL;
+        view = (const RinLocaleObjectView*)locobj;
+        if (!rin_locale_object_view_valid(view)) return NULL;
+        name = rin_locale_kind_name(view->categories[LC_MESSAGES]);
+    }
+    if (!name || !rin_unicode_find_locale_selection(name, &selected,
+                                                     &ignored_digits))
+        return NULL;
+    return selected->language;
+}
+
+const char* rin_locale_l_error_message(locale_t locobj, int errnum) {
+    const char* language = rin_locale_error_language(locobj);
+    if (!language || !rin_unicode_ascii_ieq(language, "ja")) return NULL;
+    for (size_t index = 0u;
+         index < sizeof(rin_locale_errno_messages_ja) /
+                     sizeof(rin_locale_errno_messages_ja[0]);
+         ++index) {
+        if (rin_locale_errno_messages_ja[index].errnum == errnum)
+            return rin_locale_errno_messages_ja[index].text;
+    }
+    return NULL;
+}
+
+const char* rin_locale_l_error_unknown_prefix(locale_t locobj) {
+    const char* language = rin_locale_error_language(locobj);
+    if (language && rin_unicode_ascii_ieq(language, "ja"))
+        return "不明なエラー ";
+    return NULL;
+}
+
 const char* rin_locale_l_codeset(locale_t locobj) {
     const RinLocaleObjectView* view;
     RinUnicodeLocale const* selected;
