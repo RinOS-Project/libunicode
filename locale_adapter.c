@@ -1,3 +1,6 @@
+#if defined(__rinos__) || \
+    (defined(RIN_FREESTANDING) && defined(RIN_USERSPACE))
+
 #include "rin_unicode.h"
 #include "../libc/locale.h"
 #include "../libc/rin_environment.h"
@@ -2661,3 +2664,8 @@ int rin_tolower(int c) { return c >= 0 ? (int)rin_unicode_tolower((uint32_t)c) :
 int rin_toupper(int c) { return c >= 0 ? (int)rin_unicode_toupper((uint32_t)c) : c; }
 int rin_strcoll(char const* s1, char const* s2) { return rin_unicode_strcoll(s1, s2); }
 size_t rin_strxfrm(char* dest, char const* src, size_t n) { return rin_unicode_strxfrm(dest, src, n); }
+
+#else
+/* RinOS locale adapters are not part of hosted Ladybird code generators. */
+typedef int rin_unicode_locale_adapter_target_only_translation_unit;
+#endif
