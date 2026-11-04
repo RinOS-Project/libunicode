@@ -1687,6 +1687,14 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"},
         {"janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"},
         {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
+    },
+    {
+        "", "root",
+        {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"},
+        {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"},
+        {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
+        {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
+        {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%y", "%H:%M:%S", "%I:%M:%S %p"
     }
 };
 
@@ -2335,148 +2343,61 @@ struct lconv* rin_localeconv_for_locale(locale_t locobj)
     return &g_localeconv_thread;
 }
 
-typedef struct RinLocaleTimeNames {
-    const char* short_weekdays[7];
-    const char* long_weekdays[7];
-    const char* short_months[12];
-    const char* long_months[12];
-    const char* am_pm[2];
-    const char* date_time_format;
-    const char* date_format;
-    const char* time_format;
-    const char* time_ampm_format;
-} RinLocaleTimeNames;
-
-static const RinLocaleTimeNames rin_locale_time_c = {
-    {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"},
-    {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"},
-    {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
-    {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
-    {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%y", "%H:%M:%S", "%I:%M:%S %p"
-};
-
-static const RinLocaleTimeNames rin_locale_time_ja = {
-    {"日", "月", "火", "水", "木", "金", "土"},
-    {"日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"},
-    {"1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"},
-    {"1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"},
-    {"午前", "午後"}, "%Y年%m月%d日 %H時%M分%S秒", "%Y年%m月%d日", "%H時%M分%S秒", "%p%I時%M分%S秒"
-};
-
-static const RinLocaleTimeNames rin_locale_time_en = {
-    {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"},
-    {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"},
-    {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
-    {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
-    {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%Y", "%H:%M:%S", "%I:%M:%S %p"
-};
-
-static const RinLocaleTimeNames rin_locale_time_de = {
-    {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"},
-    {"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"},
-    {"Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"},
-    {"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"},
-    {"AM", "PM"}, "%a %e. %b %Y %H:%M:%S", "%d.%m.%Y", "%H:%M:%S", "%I:%M:%S %p"
-};
-
-static const RinLocaleTimeNames rin_locale_time_fr = {
-    {"dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."},
-    {"dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"},
-    {"janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."},
-    {"janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"},
-    {"AM", "PM"}, "%a %e %b %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
-};
-
-static const RinLocaleTimeNames rin_locale_time_es = {
-    {"dom", "lun", "mar", "mié", "jue", "vie", "sáb"},
-    {"domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"},
-    {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"},
-    {"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"},
-    {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
-};
-
-static const RinLocaleTimeNames rin_locale_time_it = {
-    {"dom", "lun", "mar", "mer", "gio", "ven", "sab"},
-    {"domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"},
-    {"gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"},
-    {"gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"},
-    {"AM", "PM"}, "%a %e %b %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
-};
-
-static const RinLocaleTimeNames rin_locale_time_pt = {
-    {"dom", "seg", "ter", "qua", "qui", "sex", "sáb"},
-    {"domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"},
-    {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"},
-    {"janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"},
-    {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
-};
-
-static const RinLocaleTimeNames* rin_locale_time_names_l(locale_t locobj) {
+static RinUnicodeTimeNames const* rin_locale_time_names_l(
+    locale_t locobj, int* exact_match)
+{
     const RinLocaleObjectView* view;
     RinUnicodeLocale const* selected;
     RinUnicodeDigitSet ignored_digits;
     const char* name;
-    uint8_t kind;
-    if (locobj == LC_GLOBAL_LOCALE) return NULL;
-    if (!locobj) return NULL;
+    size_t index;
+    if (exact_match) *exact_match = 0;
+    if (locobj == LC_GLOBAL_LOCALE || !locobj) return NULL;
     view = (const RinLocaleObjectView*)locobj;
     if (!rin_locale_object_view_valid(view)) return NULL;
-    kind = view->categories[LC_TIME];
-    name = rin_locale_kind_name(kind);
+    name = rin_locale_kind_name(view->categories[LC_TIME]);
     if (!name || !rin_unicode_find_locale_selection(name, &selected,
                                                     &ignored_digits))
         return NULL;
-    if (kind == 2u || kind == 3u) return &rin_locale_time_en;
-    if (kind == 4u || kind == 5u) return &rin_locale_time_ja;
-    if (kind == 6u || kind == 7u) return &rin_locale_time_de;
-    if (kind == 8u || kind == 9u) return &rin_locale_time_fr;
-    if (kind == 10u || kind == 11u) return &rin_locale_time_es;
-    if (kind == 12u || kind == 13u) return &rin_locale_time_it;
-    if (kind == 14u || kind == 15u) return &rin_locale_time_pt;
-    if (kind == 16u || kind == 17u) return &rin_locale_time_es;
-    if (kind == 18u || kind == 19u) return &rin_locale_time_pt;
-    if (kind >= 20u) {
-        if (rin_unicode_ascii_ieq(selected->language, "en"))
-            return &rin_locale_time_en;
-        if (rin_unicode_ascii_ieq(selected->language, "ja"))
-            return &rin_locale_time_ja;
-        if (rin_unicode_ascii_ieq(selected->language, "de"))
-            return &rin_locale_time_de;
-        if (rin_unicode_ascii_ieq(selected->language, "fr"))
-            return &rin_locale_time_fr;
-        if (rin_unicode_ascii_ieq(selected->language, "es"))
-            return &rin_locale_time_es;
-        if (rin_unicode_ascii_ieq(selected->language, "it"))
-            return &rin_locale_time_it;
-        if (rin_unicode_ascii_ieq(selected->language, "pt"))
-            return &rin_locale_time_pt;
+    for (index = 0u; index < sizeof(g_rin_unicode_time_names) /
+                                  sizeof(g_rin_unicode_time_names[0]);
+         ++index) {
+        RinUnicodeTimeNames const* names = &g_rin_unicode_time_names[index];
+        if (rin_unicode_ascii_ieq(selected->language, names->language) &&
+            rin_unicode_ascii_ieq(selected->territory, names->territory)) {
+            if (exact_match) *exact_match = 1;
+            return names;
+        }
     }
-    return &rin_locale_time_c;
+    /* Match the process-global locale path's fallback for unlisted regions. */
+    return &g_rin_unicode_time_names[0];
 }
-
 const char* rin_locale_l_weekday(locale_t locobj, int weekday, int abbreviated) {
-    const RinLocaleTimeNames* names = rin_locale_time_names_l(locobj);
+    RinUnicodeTimeNames const* names = rin_locale_time_names_l(locobj, NULL);
     if (locobj == LC_GLOBAL_LOCALE) return rin_locale_weekday(weekday, abbreviated);
     if (!names || weekday < 0 || weekday >= 7) return NULL;
-    return abbreviated ? names->short_weekdays[weekday] : names->long_weekdays[weekday];
+    return abbreviated ? names->weekdays_short[weekday]
+                       : names->weekdays_long[weekday];
 }
 
 const char* rin_locale_l_month(locale_t locobj, int month, int abbreviated) {
-    const RinLocaleTimeNames* names = rin_locale_time_names_l(locobj);
+    RinUnicodeTimeNames const* names = rin_locale_time_names_l(locobj, NULL);
     if (locobj == LC_GLOBAL_LOCALE) return rin_locale_month(month, abbreviated);
     if (!names || month < 0 || month >= 12) return NULL;
-    return abbreviated ? names->short_months[month] : names->long_months[month];
+    return abbreviated ? names->months_short[month] : names->months_long[month];
 }
 
 const char* rin_locale_l_am_pm(locale_t locobj, int hour) {
-    const RinLocaleTimeNames* names = rin_locale_time_names_l(locobj);
+    RinUnicodeTimeNames const* names = rin_locale_time_names_l(locobj, NULL);
     if (locobj == LC_GLOBAL_LOCALE) return rin_locale_am_pm(hour);
     if (!names || hour < 0 || hour > 23) return NULL;
     return names->am_pm[hour >= 12 ? 1 : 0];
 }
 
 const char* rin_locale_l_time_format(locale_t locobj, char conversion) {
-    const RinLocaleTimeNames* names = rin_locale_time_names_l(locobj);
+    int exact_match = 0;
+    RinUnicodeTimeNames const* names =
+        rin_locale_time_names_l(locobj, &exact_match);
     if (locobj == LC_GLOBAL_LOCALE) return rin_locale_time_format(conversion);
     if (!names || (conversion != 'c' && conversion != 'x' &&
                    conversion != 'X' && conversion != 'r'))
@@ -2484,6 +2405,7 @@ const char* rin_locale_l_time_format(locale_t locobj, char conversion) {
     if (conversion == 'c') return names->date_time_format;
     if (conversion == 'x') return names->date_format;
     if (conversion == 'X') return names->time_format;
+    if (!exact_match) return "";
     return names->time_ampm_format;
 }
 
