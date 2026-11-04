@@ -1,5 +1,4 @@
-#if defined(__rinos__) || \
-    (defined(RIN_FREESTANDING) && defined(RIN_USERSPACE))
+#if defined(__rinos__) || defined(RIN_FREESTANDING)
 
 #include "rin_unicode.h"
 #include "../libc/locale.h"
