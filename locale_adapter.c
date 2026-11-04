@@ -1763,11 +1763,6 @@ char const* rin_unicode_locale_time_format(char conversion)
         return NULL;
     rin_unicode_locale_lock();
     locale = g_current_locale[LC_TIME];
-    if (conversion == 'r' && locale && locale->language[0] == '\0') {
-        result = "%I:%M:%S %p";
-        rin_unicode_locale_unlock();
-        return result;
-    }
     if (conversion == 'r') {
         result = "";
         if (locale) {
