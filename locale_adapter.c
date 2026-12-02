@@ -1591,7 +1591,19 @@ typedef struct RinUnicodeTimeNames {
     char const* date_format;
     char const* time_format;
     char const* time_ampm_format;
+    RinLocaleTimeExtras extras;
 } RinUnicodeTimeNames;
+
+/* 日本の元号（グレゴリオ暦の開始日・終了日、元号年は1年から開始）。
+ * 令和(2019-05-01〜)、平成(1989-01-08〜2019-04-30)、昭和(1926-12-25〜
+ * 1989-01-07)、大正(1912-07-30〜1926-12-24)、明治(1868-01-01〜1912-07-29)。 */
+static RinLocaleEra const g_ja_jp_eras[] = {
+    {2019, 5, 1, RIN_LOCALE_ERA_OPEN_END, 0, 0, 1, "令和", "%EC%Ey"},
+    {1989, 1, 8, 2019, 4, 30, 1, "平成", "%EC%Ey"},
+    {1926, 12, 25, 1989, 1, 7, 1, "昭和", "%EC%Ey"},
+    {1912, 7, 30, 1926, 12, 24, 1, "大正", "%EC%Ey"},
+    {1868, 1, 1, 1912, 7, 29, 1, "明治", "%EC%Ey"},
+};
 
 static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
     {
@@ -1600,7 +1612,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"},
         {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
         {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
-        {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%Y", "%H:%M:%S", "%I:%M:%S %p"
+        {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%Y", "%H:%M:%S", "%I:%M:%S %p",
+        {0}
     },
     {
         "ja", "JP",
@@ -1608,7 +1621,17 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"},
         {"1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"},
         {"1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"},
-        {"午前", "午後"}, "%Y年%m月%d日 %H時%M分%S秒", "%Y年%m月%d日", "%H時%M分%S秒", "%p%I時%M分%S秒"
+        {"午前", "午後"}, "%Y年%m月%d日 %H時%M分%S秒", "%Y年%m月%d日", "%H時%M分%S秒", "%p%I時%M分%S秒",
+        {
+            g_ja_jp_eras, sizeof(g_ja_jp_eras) / sizeof(g_ja_jp_eras[0]),
+            "+:1:2019/05/01:+*:令和:%EC%Ey;"
+            "+:1:1989/01/08:2019/04/30:平成:%EC%Ey;"
+            "+:1:1926/12/25:1989/01/07:昭和:%EC%Ey;"
+            "+:1:1912/07/30:1926/12/24:大正:%EC%Ey;"
+            "+:1:1868/01/01:1912/07/29:明治:%EC%Ey",
+            "%EY年%m月%d日 %H時%M分%S秒", "%EY年%m月%d日", "%H時%M分%S秒",
+            "", NULL, 0u
+        }
     },
     {
         "zh", "CN",
@@ -1616,7 +1639,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"},
         {"1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"},
         {"一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"},
-        {"上午", "下午"}, "%Y年%m月%d日 %H时%M分%S秒", "%Y年%m月%d日", "%H时%M分%S秒", "%p%I时%M分%S秒"
+        {"上午", "下午"}, "%Y年%m月%d日 %H时%M分%S秒", "%Y年%m月%d日", "%H时%M分%S秒", "%p%I时%M分%S秒",
+        {0}
     },
     {
         "zh", "TW",
@@ -1624,7 +1648,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"},
         {"1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"},
         {"一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"},
-        {"上午", "下午"}, "%Y年%m月%d日 %H時%M分%S秒", "%Y年%m月%d日", "%H時%M分%S秒", "%p%I時%M分%S秒"
+        {"上午", "下午"}, "%Y年%m月%d日 %H時%M分%S秒", "%Y年%m月%d日", "%H時%M分%S秒", "%p%I時%M分%S秒",
+        {0}
     },
     {
         "ko", "KR",
@@ -1632,7 +1657,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"},
         {"1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"},
         {"1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"},
-        {"오전", "오후"}, "%Y년 %m월 %d일 %H시 %M분 %S초", "%Y년 %m월 %d일", "%H시 %M분 %S초", "%p %I시 %M분 %S초"
+        {"오전", "오후"}, "%Y년 %m월 %d일 %H시 %M분 %S초", "%Y년 %m월 %d일", "%H시 %M분 %S초", "%p %I시 %M분 %S초",
+        {0}
     },
     {
         "de", "DE",
@@ -1640,7 +1666,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"},
         {"Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"},
         {"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"},
-        {"AM", "PM"}, "%a %e. %b %Y %H:%M:%S", "%d.%m.%Y", "%H:%M:%S", "%I:%M:%S %p"
+        {"AM", "PM"}, "%a %e. %b %Y %H:%M:%S", "%d.%m.%Y", "%H:%M:%S", "%I:%M:%S %p",
+        {0}
     },
     {
         "fr", "FR",
@@ -1648,7 +1675,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"},
         {"janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."},
         {"janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"},
-        {"AM", "PM"}, "%a %e %b %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
+        {"AM", "PM"}, "%a %e %b %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p",
+        {0}
     },
     {
         "es", "ES",
@@ -1656,7 +1684,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"},
         {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"},
         {"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"},
-        {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
+        {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p",
+        {0}
     },
     {
         "it", "IT",
@@ -1664,7 +1693,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"},
         {"gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"},
         {"gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"},
-        {"AM", "PM"}, "%a %e %b %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
+        {"AM", "PM"}, "%a %e %b %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p",
+        {0}
     },
     {
         "pt", "BR",
@@ -1672,7 +1702,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"},
         {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"},
         {"janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"},
-        {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
+        {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p",
+        {0}
     },
     {
         "es", "MX",
@@ -1680,7 +1711,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"},
         {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"},
         {"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"},
-        {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
+        {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p",
+        {0}
     },
     {
         "pt", "PT",
@@ -1688,7 +1720,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"},
         {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"},
         {"janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"},
-        {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p"
+        {"AM", "PM"}, "%a %e de %b de %Y %H:%M:%S", "%d/%m/%Y", "%H:%M:%S", "%I:%M:%S %p",
+        {0}
     },
     {
         "", "root",
@@ -1696,7 +1729,8 @@ static RinUnicodeTimeNames const g_rin_unicode_time_names[] = {
         {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"},
         {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
         {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
-        {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%y", "%H:%M:%S", "%I:%M:%S %p"
+        {"AM", "PM"}, "%a %b %e %H:%M:%S %Y", "%m/%d/%y", "%H:%M:%S", "%I:%M:%S %p",
+        {0}
     }
 };
 
@@ -2404,6 +2438,19 @@ const char* rin_locale_l_time_format(locale_t locobj, char conversion) {
     if (conversion == 'X') return names->time_format;
     if (!exact_match) return "";
     return names->time_ampm_format;
+}
+
+const RinLocaleTimeExtras* rin_locale_l_time_extras(locale_t locobj)
+{
+    RinUnicodeTimeNames const* names;
+    if (locobj == LC_GLOBAL_LOCALE) {
+        rin_unicode_locale_lock();
+        names = rin_unicode_current_time_names_unlocked();
+        rin_unicode_locale_unlock();
+        return &names->extras;
+    }
+    names = rin_locale_time_names_l(locobj, NULL);
+    return names ? &names->extras : NULL;
 }
 
 typedef struct RinLocaleMessageNames {
